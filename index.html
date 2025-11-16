@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>Третий закон Ньютона — тест</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- TailwindCSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            neonCyan: '#22d3ee',
+            neonBlue: '#3b82f6',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    .neon-card {
+      box-shadow:
+        0 0 16px rgba(34, 211, 238, 0.25),
+        0 0 32px rgba(59, 130, 246, 0.25);
+      transition: box-shadow 0.25s ease, transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .neon-card-active {
+      border-color: rgba(34, 211, 238, 0.9) !important;
+      box-shadow:
+        0 0 20px rgba(34, 211, 238, 0.8),
+        0 0 40px rgba(59, 130, 246, 0.75);
+      transform: translateY(-2px);
+    }
+
+    .neon-btn-disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      box-shadow: none !important;
+    }
+
+    .neon-btn {
+      transition: box-shadow 0.25s ease, transform 0.25s ease, background 0.25s ease, color 0.25s ease;
+    }
+
+    .neon-btn-active {
+      box-shadow:
+        0 0 16px rgba(34, 211, 238, 0.7),
+        0 0 30px rgba(59, 130, 246, 0.7);
+      transform: translateY(-1px);
+    }
+
+    .fade-in {
+      animation: fadeIn 0.6s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+
+  <!-- MathJax -->
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['\\(','\\)'], ['$', '$']] },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" async></script>
+</head>
+
+<body class="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center">
+  <div class="w-full max-w-3xl mx-auto p-4 sm:p-6 lg:p-8">
+    <!-- ЭКРАН 1: ВХОД ДАННЫХ УЧЕНИКА -->
+    <section id="screen-start"
+             class="fade-in neon-card bg-slate-900/80 border border-slate-700 rounded-3xl p-5 sm:p-7">
+      <h1 class="text-xl sm:text-2xl font-semibold text-neonCyan mb-1 text-center">
+        Тест «Третий закон Ньютона»
+      </h1>
+      <p class="text-sm text-slate-300 mb-6 text-center">
+        Учитель физики: <span class="text-neonBlue font-medium">Кунгозин Даулет Багдашұлы</span>
+      </p>
+
+      <div class="space-y-4">
+        <div>
+          <label for="studentName" class="block text-sm mb-1 text-slate-200">
+            ФИ учащегося
+          </label>
+          <input id="studentName" type="text"
+                 class="w-full rounded-2xl bg-slate-800 border border-slate-600 px-3 py-2 text-sm
+                        focus:outline-none focus:ring-2 focus:ring-neonCyan focus:border-neonCyan" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="studentClass" class="block text-sm mb-1 text-slate-200">
+              Класс
+            </label>
+            <select id="studentClass"
+                    class="w-full rounded-2xl bg-slate-800 border border-slate-600 px-3 py-2 text-sm
+                           focus:outline-none focus:ring-2 focus:ring-neonCyan focus:border-neonCyan">
+              <option value="">Выберите класс</option>
+              <option value="9Б">9Б</option>
+              <option value="9Е">9Е</option>
+              <option value="9Ж">9Ж</option>
+              <option value="9З">9З</option>
+              <option value="9И">9И</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="variantSelect" class="block text-sm mb-1 text-slate-200">
+              Вариант
+            </label>
+            <select id="variantSelect"
+                    class="w-full rounded-2xl bg-slate-800 border border-slate-600 px-3 py-2 text-sm
+                           focus:outline-none focus:ring-2 focus:ring-neonCyan focus:border-neonCyan">
+              <option value="">Выберите вариант</option>
+              <option value="1">Вариант 1</option>
+              <option value="2">Вариант 2</option>
+            </select>
+          </div>
+        </div>
+
+        <p id="startError" class="text-sm text-rose-400 mt-1 hidden"></p>
+
+        <div class="mt-6 flex justify-center">
+          <button id="btnToDisclaimer"
+                  class="neon-btn rounded-2xl bg-gradient-to-r from-neonBlue to-neonCyan text-slate-950
+                         px-8 py-2.5 text-sm font-semibold tracking-wide
+                         hover:neon-btn-active">
+            Далее
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ЭКРАН 2: ДИСКЛЕЙМЕР -->
+    <section id="screen-disclaimer"
+             class="hidden fade-in neon-card bg-slate-900/80 border border-slate-700 rounded-3xl p-5 sm:p-7">
+      <h2 class="text-lg sm:text-xl font-semibold text-neonCyan mb-4 text-center">
+        Дисклеймер перед началом теста
+      </h2>
+
+      <ul class="list-disc list-inside space-y-2 text-sm text-slate-200 mb-4">
+        <li>Тест содержит <span class="font-semibold text-neonCyan">10 вопросов</span>.</li>
+        <li>С <span class="font-semibold">1 по 8</span> вопросы — тест с одним правильным ответом.</li>
+        <li>Вопросы <span class="font-semibold">9 и 10</span> — задачи. Введите ответ числом <span class="italic">без единиц измерения</span>.</li>
+        <li>На каждый вопрос отводится
+          <span class="font-semibold text-neonCyan">1,5 минуты (90 секунд)</span>.
+          По истечении времени автоматически открыт следующий вопрос.
+        </li>
+        <li>Назад вернуться <span class="font-semibold text-rose-400">нельзя</span>.</li>
+        <li>При сворачивании вкладки или переключении окна
+          <span class="font-semibold text-rose-400">
+            тест будет автоматически завершён системой античитинга
+          </span> и зачтён как одна попытка.
+        </li>
+        <li>Правильные и неправильные ответы во время теста не отображаются. В конце вы увидите только итоговый результат.</li>
+      </ul>
+
+      <p class="text-xs text-slate-400 mb-5">
+        Нажимая «Начать тест», вы подтверждаете, что ознакомились с правилами.
+      </p>
+
+      <div class="flex justify-between gap-3">
+        <button id="btnBackToStart"
+                class="rounded-2xl border border-slate-600 px-4 py-2 text-xs sm:text-sm
+                       text-slate-200 hover:border-neonCyan hover:text-neonCyan transition">
+          Назад
+        </button>
+
+        <button id="btnStartQuiz"
+                class="neon-btn rounded-2xl bg-gradient-to-r from-neonBlue to-neonCyan text-slate-950
+                       px-6 sm:px-8 py-2 text-xs sm:text-sm font-semibold tracking-wide
+                       hover:neon-btn-active">
+          Начать тест
+        </button>
+      </div>
+    </section>
+
+    <!-- ЭКРАН 3: ТЕСТ -->
+    <section id="screen-quiz"
+             class="hidden fade-in neon-card bg-slate-900/80 border border-slate-700 rounded-3xl p-4 sm:p-6 space-y-4">
+      <header class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <div class="text-xs sm:text-sm text-slate-300 space-y-0.5">
+          <p><span class="text-slate-400">Ученик:</span> <span id="infoName" class="text-neonCyan"></span></p>
+          <p><span class="text-slate-400">Класс:</span> <span id="infoClass" class="text-neonCyan"></span></p>
+          <p><span class="text-slate-400">Вариант:</span> <span id="infoVariant" class="text-neonCyan"></span></p>
+        </div>
+
+        <div class="text-right text-xs sm:text-sm">
+          <p class="text-slate-400">
+            Вопрос: <span id="questionIndex" class="text-neonCyan font-semibold"></span>/10
+          </p>
+          <p class="text-slate-400">
+            Осталось: <span id="timer" class="font-mono text-neonCyan"></span>
+          </p>
+        </div>
+      </header>
+
+      <div id="questionCard"
+           class="mt-2 bg-slate-950/60 border border-slate-700 rounded-3xl p-4 sm:p-5 neon-card">
+        <div id="questionText" class="text-sm sm:text-base text-slate-100 mb-4"></div>
+        <div id="answersContainer" class="space-y-2"></div>
+      </div>
+
+      <div class="flex justify-end mt-4">
+        <button id="btnNext"
+                class="neon-btn neon-btn-disabled rounded-2xl bg-slate-800 text-slate-400
+                       px-6 sm:px-8 py-2 text-xs sm:text-sm font-semibold tracking-wide">
+          Далее
+        </button>
+      </div>
+    </section>
+
+    <!-- ЭКРАН 4: РЕЗУЛЬТАТ -->
+    <section id="screen-result"
+             class="hidden fade-in neon-card bg-slate-900/80 border border-slate-700 rounded-3xl p-5 sm:p-7 space-y-4">
+      <h2 class="text-lg sm:text-xl font-semibold text-neonCyan mb-2 text-center">
+        Результаты теста
+      </h2>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-slate-200">
+        <p><span class="text-slate-400">ФИ учащегося:</span> <span id="resName" class="text-neonCyan"></span></p>
+        <p><span class="text-slate-400">Класс:</span> <span id="resClass" class="text-neonCyan"></span></p>
+        <p><span class="text-slate-400">Вариант:</span> <span id="resVariant" class="text-neonCyan"></span></p>
+        <p><span class="text-slate-400">Попытка:</span> <span id="resAttempt" class="text-neonCyan">1</span></p>
+      </div>
+
+      <p class="text-sm text-slate-200">
+        Набрано баллов:
+        <span id="resScore" class="text-neonCyan font-semibold"></span>
+        из
+        <span class="text-neonCyan font-semibold">10</span>
+      </p>
+
+      <p id="resAntiCheatMsg" class="text-xs text-rose-400 mt-1 hidden">
+        Тест был завершён системой античитинга (сворачивание вкладки/браузера).
+      </p>
+
+      <div class="mt-4 text-xs text-slate-500">
+        Для повторной попытки обновите страницу (F5).
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // -------------------- ДАННЫЕ ТЕСТА --------------------
+    const quizData = {
+      1: {
+        questions: [
+          {
+            type: 'single',
+            text: '1. Как формулируется третий закон Ньютона?',
+            options: [
+              'Сила прямо пропорциональна ускорению.',
+              'Каждому действию всегда есть равное по модулю и противоположно направленное противодействие.',
+              'Тело сохраняет состояние покоя или равномерного движения, пока на него не подействуют другие тела.',
+              'Сила тяжести направлена к центру Земли.'
+            ],
+            correct: 1
+          },
+          {
+            type: 'single',
+            text: '2. Силы действия и противодействия по третьему закону Ньютона…',
+            options: [
+              'приложены к одному и тому же телу.',
+              'не равны по модулю, но направлены в одну сторону.',
+              'равны по модулю и направлены в противоположные стороны.',
+              'всегда уравновешивают друг друга и поэтому ускорения нет.'
+            ],
+            correct: 2
+          },
+          {
+            type: 'single',
+            text: '3. Какую пару сил можно считать парой действия и противодействия?',
+            options: [
+              'Сила тяжести, действующая на тело, и сила упругости опоры.',
+              'Сила, с которой Земля притягивает яблоко, и сила, с которой яблоко притягивает Землю.',
+              'Сила трения и сила тяжести, действующие на тело.',
+              'Равнодействующая всех сил и сила тяжести.'
+            ],
+            correct: 1
+          },
+          {
+            type: 'single',
+            text: '4. Ученик толкает стену. Стена не движется. Какое утверждение верно?',
+            options: [
+              'Ученик действует на стену, стена силы не оказывает.',
+              'Сила стены на ученика меньше силы ученика на стену.',
+              'Сила стены на ученика равна по модулю силе ученика на стену.',
+              'Никаких сил здесь нет, так как нет движения.'
+            ],
+            correct: 2
+          },
+          {
+            type: 'single',
+            text: '5. По третьему закону Ньютона: \\( \\vec{F}_{1 2} = - \\vec{F}_{2 1} \\). Что означает минус?',
+            options: [
+              'Силы имеют разные единицы измерения.',
+              'Силы приложены к одному телу.',
+              'Силы направлены в противоположные стороны.',
+              'Силы не могут быть измерены.'
+            ],
+            correct: 2
+          },
+          {
+            type: 'single',
+            text: '6. Автомобиль тянет прицеп. Какая сила является реакцией на силу тяги автомобиля?',
+            options: [
+              'Сила тяжести, действующая на автомобиль.',
+              'Сила трения качения колёс о дорогу.',
+              'Сила, с которой прицеп тянет автомобиль назад.',
+              'Сила сопротивления воздуха.'
+            ],
+            correct: 2
+          },
+          {
+            type: 'single',
+            text: '7. Человек отталкивается ногами от земли и начинает двигаться. Почему он приходит в движение?',
+            options: [
+              'Потому что человек толкает землю вперёд, а земля не действует на него.',
+              'Потому что земля действует на человека силой, равной по модулю и противоположной по направлению его действию.',
+              'Потому что сила тяжести уменьшается.',
+              'Потому что сила трения исчезает.'
+            ],
+            correct: 1
+          },
+          {
+            type: 'single',
+            text: '8. Какая из величин для пары сил действия и противодействия всегда одинакова?',
+            options: [
+              'Модуль сил.',
+              'Ускорение тел.',
+              'Масса тел.',
+              'Скорость тел.'
+            ],
+            correct: 0
+          },
+          {
+            type: 'numeric',
+            text: '9. Два конькобежца массами 60 кг и 40 кг, стоя на льду, отталкиваются друг от друга. Конькобежец массой 60 кг получил ускорение 0,5 м/с². Чему равно ускорение второго конькобежца? Ответ дайте числом (через точку или запятую) без единиц измерения.',
+            correctValue: 0.75
+          },
+          {
+            type: 'numeric',
+            text: '10. Тело массой 2 кг действует на другое тело с силой 10 Н. Чему равен модуль силы, с которой второе тело действует на первое? Ответ дайте числом без единиц измерения.',
+            correctValue: 10
+          }
+        ]
+      },
+      2: {
+        questions: [
+          {
+            type: 'single',
+            text: '1. Выберите корректную формулировку третьего закона Ньютона.',
+            options: [
+              'Сила пропорциональна массе тела.',
+              'Сумма всех сил, действующих на тело, всегда равна нулю.',
+              'Два тела действуют друг на друга силами, равными по модулю и противоположно направленными.',
+              'Тело движется равномерно и прямолинейно, если на него не действуют силы.'
+            ],
+            correct: 2
+          },
+          {
+            type: 'single',
+            text: '2. Силы действия и противодействия…',
+            options: [
+              'всегда уравновешивают движение тела, к которому приложены.',
+              'возникают одновременно и исчезают одновременно.',
+              'могут действовать только при контакте тел, а при взаимодействии на расстоянии — нет.',
+              'приложены к одному телу.'
+            ],
+            correct: 1
+          },
+          {
+            type: 'single',
+            text: '3. Магнит притягивает металлический шарик. Какая сила является силой противодействия?',
+            options: [
+              'Сила тяжести, действующая на магнит.',
+              'Сила, с которой шарик притягивает магнит.',
+              'Сила трения между шариком и опорой.',
+              'Сила, с которой стол действует на шарик.'
+            ],
+            correct: 1
+          },
+          {
+            type: 'single',
+            text: '4. В записи третьего закона Ньютона \\( \\vec{F}_{1 2} = - \\vec{F}_{2 1} \\) индексы \\(1\\) и \\(2\\) обозначают:',
+            options: [
+              'массы тел.',
+              'скорости тел.',
+              'номера тел, между которыми происходит взаимодействие.',
+              'направления сил.'
+            ],
+            correct: 2
+          },
+          {
+            type: 'single',
+            text: '5. Почему ракета может двигаться в космосе, где нет воздуха?',
+            options: [
+              'На неё не действует сила тяжести.',
+              'Газ, выбрасываемый из сопла, и ракета взаимодействуют между собой как два тела согласно третьему закону Ньютона.',
+              'В космосе отсутствует сила трения, поэтому ракета ускоряется сама по себе.',
+              'Двигатели создают силу только на ракету.'
+            ],
+            correct: 1
+          },
+          {
+            type: 'single',
+            text: '6. Человек идёт по земле. Что является силой реакции на силу, с которой человек действует на землю?',
+            options: [
+              'Сила тяжести, действующая на человека.',
+              'Сила трения между обувью и землёй.',
+              'Сила сопротивления воздуха.',
+              'Сила, с которой земля действует на человека.'
+            ],
+            correct: 3
+          },
+          {
+            type: 'single',
+            text: '7. Как зависят ускорения тел в паре взаимодействующих тел по третьему закону Ньютона?',
+            options: [
+              'Ускорения всегда одинаковы по модулю и направлению.',
+              'Отношение ускорений обратно пропорционально отношению масс тел.',
+              'Отношение ускорений прямо пропорционально отношению масс тел.',
+              'Ускорения не зависят от масс тел.'
+            ],
+            correct: 1
+          },
+          {
+            type: 'single',
+            text: '8. Какое утверждение неверно?',
+            options: [
+              'Силы действия и противодействия приложены к разным телам.',
+              'Силы действия и противодействия возникают одновременно.',
+              'Силы действия и противодействия всегда направлены в одну сторону.',
+              'Силы действия и противодействия равны по модулю.'
+            ],
+            correct: 2
+          },
+          {
+            type: 'numeric',
+            text: '9. Два тележки массами 3 кг и 6 кг отталкиваются друг от друга на горизонтальной поверхности. Тележка массой 3 кг получила ускорение 2 м/с². Чему равно ускорение тележки массой 6 кг? Ответ дайте числом (через точку или запятую) без единиц измерения.',
+            correctValue: 1
+          },
+          {
+            type: 'numeric',
+            text: '10. Магнит притягивает тело с силой 4 Н. Чему равен модуль силы, с которой тело притягивает магнит? Ответ дайте числом без единиц измерения.',
+            correctValue: 4
+          }
+        ]
+      }
+    };
+
+    // -------------------- СОСТОЯНИЕ --------------------
+    const screens = {
+      start: document.getElementById('screen-start'),
+      disclaimer: document.getElementById('screen-disclaimer'),
+      quiz: document.getElementById('screen-quiz'),
+      result: document.getElementById('screen-result')
+    };
+
+    const elements = {
+      startError: document.getElementById('startError'),
+      studentName: document.getElementById('studentName'),
+      studentClass: document.getElementById('studentClass'),
+      variantSelect: document.getElementById('variantSelect'),
+
+      infoName: document.getElementById('infoName'),
+      infoClass: document.getElementById('infoClass'),
+      infoVariant: document.getElementById('infoVariant'),
+
+      questionIndex: document.getElementById('questionIndex'),
+      timer: document.getElementById('timer'),
+      questionCard: document.getElementById('questionCard'),
+      questionText: document.getElementById('questionText'),
+      answersContainer: document.getElementById('answersContainer'),
+      btnNext: document.getElementById('btnNext'),
+
+      resName: document.getElementById('resName'),
+      resClass: document.getElementById('resClass'),
+      resVariant: document.getElementById('resVariant'),
+      resScore: document.getElementById('resScore'),
+      resAttempt: document.getElementById('resAttempt'),
+      resAntiCheatMsg: document.getElementById('resAntiCheatMsg')
+    };
+
+    const btnToDisclaimer = document.getElementById('btnToDisclaimer');
+    const btnBackToStart = document.getElementById('btnBackToStart');
+    const btnStartQuiz = document.getElementById('btnStartQuiz');
+
+    let currentVariant = null;
+    let questions = [];
+    let currentIndex = 0;
+    let userAnswers = [];
+    let timerId = null;
+    let timeLeft = 90;
+    let quizStarted = false;
+    let quizFinished = false;
+    let finishedByAntiCheat = false;
+
+    // -------------------- НАВИГАЦИЯ ЭКРАНОВ --------------------
+    function showScreen(name) {
+      Object.values(screens).forEach(s => s.classList.add('hidden'));
+      screens[name].classList.remove('hidden');
+    }
+
+    // -------------------- ВАЛИДАЦИЯ СТАРТА --------------------
+    btnToDisclaimer.addEventListener('click', () => {
+      const name = elements.studentName.value.trim();
+      const cls = elements.studentClass.value;
+      const variant = elements.variantSelect.value;
+
+      if (!name || !cls || !variant) {
+        elements.startError.textContent = 'Пожалуйста, заполните ФИ, выберите класс и вариант.';
+        elements.startError.classList.remove('hidden');
+        return;
+      }
+
+      elements.startError.classList.add('hidden');
+      showScreen('disclaimer');
+    });
+
+    btnBackToStart.addEventListener('click', () => {
+      showScreen('start');
+    });
+
+    // -------------------- ЗАПУСК ТЕСТА --------------------
+    btnStartQuiz.addEventListener('click', () => {
+      const variant = elements.variantSelect.value;
+      currentVariant = parseInt(variant, 10);
+
+      questions = quizData[currentVariant].questions;
+      userAnswers = new Array(questions.length).fill(null);
+      currentIndex = 0;
+      quizStarted = true;
+      quizFinished = false;
+      finishedByAntiCheat = false;
+
+      // Информация в шапке
+      elements.infoName.textContent = elements.studentName.value.trim();
+      elements.infoClass.textContent = elements.studentClass.value;
+      elements.infoVariant.textContent = 'Вариант ' + variant;
+
+      showScreen('quiz');
+      loadQuestion();
+    });
+
+    // -------------------- ЗАГРУЗКА ВОПРОСА --------------------
+    function loadQuestion() {
+      clearTimer();
+
+      const q = questions[currentIndex];
+      elements.questionIndex.textContent = currentIndex + 1;
+
+      elements.questionCard.classList.remove('neon-card-active');
+      disableNextButton();
+
+      // Текст вопроса
+      elements.questionText.innerHTML = q.text;
+
+      // Ответы
+      elements.answersContainer.innerHTML = '';
+      if (q.type === 'single') {
+        renderSingleChoice(q);
+      } else if (q.type === 'numeric') {
+        renderNumeric(q);
+      }
+
+      // Перезапуск таймера
+      timeLeft = 90;
+      updateTimerDisplay();
+      timerId = setInterval(() => {
+        timeLeft--;
+        if (timeLeft <= 0) {
+          timeLeft = 0;
+          updateTimerDisplay();
+          clearTimer();
+          goToNextQuestionAuto();
+        } else {
+          updateTimerDisplay();
+        }
+      }, 1000);
+
+      // Перетипсетить формулы MathJax
+      if (window.MathJax && window.MathJax.typesetPromise) {
+        window.MathJax.typesetPromise([elements.questionText, elements.answersContainer]).catch(() => {});
+      }
+    }
+
+    function renderSingleChoice(q) {
+      q.options.forEach((opt, idx) => {
+        const id = 'q' + currentIndex + '_opt' + idx;
+
+        const wrapper = document.createElement('label');
+        wrapper.className =
+          'flex items-center gap-3 text-sm bg-slate-900/70 border border-slate-700 ' +
+          'rounded-2xl px-3 py-2 cursor-pointer hover:border-neonCyan/70 transition';
+
+        const radio = document.createElement('input');
+        radio.type = 'radio';
+        radio.name = 'q' + currentIndex;
+        radio.value = idx;
+        radio.id = id;
+        radio.className = 'accent-neonCyan';
+
+        const span = document.createElement('span');
+        span.innerHTML = opt;
+
+        radio.addEventListener('change', () => {
+          userAnswers[currentIndex] = idx;
+          markQuestionAnswered();
+        });
+
+        wrapper.appendChild(radio);
+        wrapper.appendChild(span);
+        elements.answersContainer.appendChild(wrapper);
+      });
+    }
+
+    function renderNumeric(q) {
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.placeholder = 'Введите ответ числом';
+      input.className =
+        'w-full rounded-2xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm ' +
+        'focus:outline-none focus:ring-2 focus:ring-neonCyan focus:border-neonCyan';
+
+      input.addEventListener('input', () => {
+        const val = input.value.trim();
+        if (val.length > 0) {
+          userAnswers[currentIndex] = val;
+          markQuestionAnswered();
+        } else {
+          userAnswers[currentIndex] = null;
+          elements.questionCard.classList.remove('neon-card-active');
+          disableNextButton();
+        }
+      });
+
+      elements.answersContainer.appendChild(input);
+
+      const note = document.createElement('p');
+      note.className = 'mt-2 text-xs text-slate-400';
+      note.textContent = 'Ответ без единиц измерения. Формулы рядом не приводятся — используйте свои знания.';
+      elements.answersContainer.appendChild(note);
+    }
+
+    // -------------------- ТАЙМЕР --------------------
+    function clearTimer() {
+      if (timerId !== null) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+    }
+
+    function updateTimerDisplay() {
+      const m = Math.floor(timeLeft / 60);
+      const s = timeLeft % 60;
+      elements.timer.textContent =
+        String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+    }
+
+    // -------------------- ОТМЕТКА ОТВЕТА --------------------
+    function markQuestionAnswered() {
+      elements.questionCard.classList.add('neon-card-active');
+      enableNextButton();
+    }
+
+    function disableNextButton() {
+      elements.btnNext.classList.add('neon-btn-disabled');
+      elements.btnNext.classList.remove('neon-btn-active');
+      elements.btnNext.disabled = true;
+    }
+
+    function enableNextButton() {
+      elements.btnNext.classList.remove('neon-btn-disabled');
+      elements.btnNext.classList.add('neon-btn-active');
+      elements.btnNext.disabled = false;
+      elements.btnNext.classList.add(
+        'bg-gradient-to-r', 'from-neonBlue', 'to-neonCyan', 'text-slate-950'
+      );
+    }
+
+    // -------------------- ПЕРЕХОД К СЛЕДУЮЩЕМУ ВОПРОСУ --------------------
+    elements.btnNext.addEventListener('click', () => {
+      if (elements.btnNext.disabled) return;
+      goToNextQuestionManual();
+    });
+
+    function goToNextQuestionManual() {
+      clearTimer();
+      if (currentIndex < questions.length - 1) {
+        currentIndex++;
+        loadQuestion();
+      } else {
+        finishQuiz(false);
+      }
+    }
+
+    function goToNextQuestionAuto() {
+      // Автоматический переход по таймеру
+      if (currentIndex < questions.length - 1) {
+        currentIndex++;
+        loadQuestion();
+      } else {
+        finishQuiz(false);
+      }
+    }
+
+    // -------------------- АНТИЧИТИНГ --------------------
+    function handleAntiCheat() {
+      if (!quizStarted || quizFinished) return;
+      finishedByAntiCheat = true;
+      finishQuiz(true);
+    }
+
+    window.addEventListener('blur', handleAntiCheat);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        handleAntiCheat();
+      }
+    });
+
+    // -------------------- ЗАВЕРШЕНИЕ ТЕСТА --------------------
+    function finishQuiz(antiCheat = false) {
+      if (quizFinished) return;
+      quizFinished = true;
+      clearTimer();
+
+      const score = calculateScore();
+
+      elements.resName.textContent = elements.studentName.value.trim();
+      elements.resClass.textContent = elements.studentClass.value;
+      elements.resVariant.textContent = 'Вариант ' + elements.variantSelect.value;
+      elements.resScore.textContent = score.toString();
+      elements.resAttempt.textContent = '1';
+
+      if (antiCheat) {
+        elements.resAntiCheatMsg.classList.remove('hidden');
+      } else {
+        elements.resAntiCheatMsg.classList.add('hidden');
+      }
+
+      showScreen('result');
+    }
+
+    function calculateScore() {
+      let score = 0;
+      questions.forEach((q, idx) => {
+        const ans = userAnswers[idx];
+        if (q.type === 'single') {
+          if (ans === q.correct) score++;
+        } else if (q.type === 'numeric') {
+          if (ans === null) return;
+          const normalized = String(ans).replace(',', '.').trim();
+          const val = parseFloat(normalized);
+          if (!Number.isNaN(val)) {
+            const correct = q.correctValue;
+            if (Math.abs(val - correct) < 1e-2) {
+              score++;
+            }
+          }
+        }
+      });
+      return score;
+    }
+  </script>
+</body>
+</html>
